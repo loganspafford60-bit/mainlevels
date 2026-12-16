@@ -3,15 +3,16 @@ on:
   workflow_dispatch:
   push:
     branches: ["**"]
-    paths: ["main-levels-config/**"]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Use Main Levels Config as the project root
+      - name: Find the mod folder and use it as the project root
         run: |
-          mkdir -p /tmp/proj && cp -r main-levels-config/. /tmp/proj
+          DIR=$(dirname "$(find . -name mod.json -not -path './.git/*' | head -n1)")
+          echo "Found mod at: $DIR"
+          mkdir -p /tmp/proj && cp -r "$DIR"/. /tmp/proj
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp -r /tmp/proj/. .
       - uses: geode-sdk/build-geode-mod-docker@v1
